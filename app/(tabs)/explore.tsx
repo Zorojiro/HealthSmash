@@ -1,112 +1,229 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet, ScrollView, View, Text, TouchableOpacity, Image } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import fitness from '../../data/fitness';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+export default function ExploreScreen() {
+  const router = useRouter();
+  const workoutCategories = fitness;
 
-export default function TabTwoScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Explore Workouts</Text>
+        <Text style={styles.headerSubtitle}>Choose your fitness journey</Text>
+      </View>
+
+      <View style={styles.categoriesContainer}>
+        {workoutCategories.map((category, index) => (
+          <TouchableOpacity
+            key={index}
+            style={styles.categoryCard}
+            onPress={() => {
+              router.push({
+                pathname: '/workout',
+                params: {
+                  image: category.image,
+                  exercises: JSON.stringify(category.exercises),
+                  id: category.id
+                }
+              });
+            }}
+          >
+            <Image
+              source={{ uri: category.image }}
+              style={styles.categoryImage}
+            />
+            <View style={styles.categoryOverlay}>
+              <MaterialCommunityIcons name="lightning-bolt" size={40} color="#dfbe04" />
+              <Text style={styles.categoryName}>{category.name}</Text>
+              <Text style={styles.categoryDescription}>{category.description}</Text>
+              <View style={styles.exerciseCount}>
+                <Ionicons name="fitness" size={16} color="white" />
+                <Text style={styles.exerciseCountText}>{category.exercises.length} Exercises</Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <View style={styles.featuresContainer}>
+        <Text style={styles.featuresTitle}>Why HealthSmash?</Text>
+        
+        <View style={styles.featureItem}>
+          <View style={styles.featureIcon}>
+            <MaterialCommunityIcons name="clock-fast" size={30} color="#198f51" />
+          </View>
+          <View style={styles.featureContent}>
+            <Text style={styles.featureTitle}>Quick Effective</Text>
+            <Text style={styles.featureDescription}>
+              30-minute workouts designed for busy schedules
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.featureItem}>
+          <View style={styles.featureIcon}>
+            <MaterialCommunityIcons name="home" size={30} color="#198f51" />
+          </View>
+          <View style={styles.featureContent}>
+            <Text style={styles.featureTitle}>No Equipment Needed</Text>
+            <Text style={styles.featureDescription}>
+              Exercise anywhere with bodyweight workouts
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.featureItem}>
+          <View style={styles.featureIcon}>
+            <MaterialCommunityIcons name="chart-line" size={30} color="#198f51" />
+          </View>
+          <View style={styles.featureContent}>
+            <Text style={styles.featureTitle}>Track Your Progress</Text>
+            <Text style={styles.featureDescription}>
+              Monitor calories time and workout completion
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.featureItem}>
+          <View style={styles.featureIcon}>
+            <MaterialCommunityIcons name="animation-play" size={30} color="#198f51" />
+          </View>
+          <View style={styles.featureContent}>
+            <Text style={styles.featureTitle}>Visual Guidance</Text>
+            <Text style={styles.featureDescription}>
+              Follow along with animated exercise demonstrations
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={{ height: 30 }} />
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
+  container: {
+    flex: 1,
+    backgroundColor: '#f8f9fa',
+  },
+  header: {
+    backgroundColor: '#198f51',
+    paddingTop: 60,
+    paddingBottom: 30,
+    paddingHorizontal: 20,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+  },
+  headerTitle: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: 'white',
+    marginBottom: 5,
+  },
+  headerSubtitle: {
+    fontSize: 16,
+    color: '#e8f5e9',
+  },
+  categoriesContainer: {
+    padding: 15,
+  },
+  categoryCard: {
+    marginBottom: 20,
+    borderRadius: 15,
+    overflow: 'hidden',
+    height: 200,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  categoryImage: {
+    width: '100%',
+    height: '100%',
     position: 'absolute',
   },
-  titleContainer: {
+  categoryOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  categoryName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: 'white',
+    marginTop: 10,
+  },
+  categoryDescription: {
+    fontSize: 14,
+    color: '#e8f5e9',
+    marginTop: 5,
+  },
+  exerciseCount: {
     flexDirection: 'row',
-    gap: 8,
+    alignItems: 'center',
+    marginTop: 10,
+    backgroundColor: 'rgba(25, 143, 81, 0.8)',
+    paddingHorizontal: 15,
+    paddingVertical: 5,
+    borderRadius: 20,
+  },
+  exerciseCountText: {
+    color: 'white',
+    marginLeft: 5,
+    fontWeight: 'bold',
+  },
+  featuresContainer: {
+    backgroundColor: 'white',
+    marginHorizontal: 15,
+    marginVertical: 10,
+    padding: 20,
+    borderRadius: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  featuresTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#2c3e50',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  featureItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  featureIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#e8f5e9',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 15,
+  },
+  featureContent: {
+    flex: 1,
+  },
+  featureTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#2c3e50',
+    marginBottom: 3,
+  },
+  featureDescription: {
+    fontSize: 14,
+    color: '#7f8c8d',
+    lineHeight: 20,
   },
 });
